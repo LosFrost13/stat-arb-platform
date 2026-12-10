@@ -46,7 +46,7 @@ def trade_stats(res) -> dict:
 
 
 def market_beta(daily: pd.DataFrame, prices: pd.DataFrame) -> float:
-    mkt = prices.pct_change(fill_method=None).mean(axis=1).reindex(daily.index)
+    mkt = prices.pct_change(fill_method=None).mean(axis=1).reindex(daily.index)   # equal-weight market
     r = daily["ret"]
     return float(r.cov(mkt) / mkt.var())
 

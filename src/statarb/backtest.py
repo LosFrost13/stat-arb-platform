@@ -147,7 +147,7 @@ class Desk:
                                          float(np.abs(p.held * P[t - 1][idx]).sum())))
             # ---- 1. financing and borrow on yesterday's book
             held = self._stock_shares(positions)
-            mv = held * px
+            mv = np.nan_to_num(held * px)
             borrow = float((np.where(mv < 0, -mv, 0) * fee).sum() / 252)
             fin = cash * cc.cash_rate / 252
             cash += fin - borrow
@@ -188,7 +188,7 @@ class Desk:
                         and not any(o["spread_id"] == k for o in carry_orders)]:
                 del positions[sid]
 
-            nav = cash + float((self._stock_shares(positions) * px).sum())
+            nav = cash + float(np.nansum(self._stock_shares(positions) * px))
             # ---- 3. monthly review (uses data up to yesterday)
             if current is None or t >= current["until"]:
                 spreads, paths, rules, alloc, diag, thr = self.review(t, variant)
@@ -208,7 +208,7 @@ class Desk:
                         states.pop(sid, None)
             # ---- 4. signals at today's close
             k = t - current["r"] + F                     # index inside the path arrays
-            gross_now = float(np.abs(self._stock_shares(positions, target=True) * px).sum())
+            gross_now = float(np.nansum(np.abs(self._stock_shares(positions, target=True) * px)))
             for sid, x in current["alloc"].items():
                 path, rule = current["paths"][sid], current["rules"][sid]
                 if k >= len(path.S):
@@ -255,7 +255,7 @@ class Desk:
                         decisions.append({"spread_id": sid, "qty": dq, "reason": "rehedge"})
 
             stock_sh = self._stock_shares(positions)
-            mvs = stock_sh * px
+            mvs = np.nan_to_num(stock_sh * px)
             daily.append({"date": d, "nav": nav, "cash": cash, "gross": float(np.abs(mvs).sum()),
                           "net": float(mvs.sum()), "n_active": sum(p.side != 0 for p in positions.values()),
                           "commission": comm, "spread_cost": sprc, "impact": imp,
@@ -305,7 +305,7 @@ class Desk:
                         for p in active if p.industry == sp.industry)
         if ind_gross + add_gross > pc.max_sector_share_of_gross * pc.max_gross * nav:
             return False, "sector"
-        stock_net = self._stock_shares(positions, target=True) * px
+        stock_net = np.nan_to_num(self._stock_shares(positions, target=True) * px)
         for j, tk in enumerate(sp.legs):
             uses = sum(tk in p.legs for p in active)
             if uses >= pc.max_names_per_stock:

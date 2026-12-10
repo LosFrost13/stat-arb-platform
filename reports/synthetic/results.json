@@ -1,0 +1,225 @@
+{
+  "source": "synthetic",
+  "primary_variant": "kalman_ou",
+  "performance": {
+    "static_ols_z": {
+      "full": {
+        "cagr": 0.07663069950405377,
+        "ann_vol": 0.019821342258904164,
+        "sharpe": 2.7265334080118717,
+        "max_drawdown": -0.020746905594220322,
+        "total_return": 0.9896686514931052,
+        "trading_costs_usd": 1886442.6475360026,
+        "borrow_usd": 116686.14948840217,
+        "capital_utilisation": 0.11999687866193477,
+        "avg_active_spreads": 2.606473594548552,
+        "market_beta": 0.0012365134713812381
+      },
+      "development": {
+        "cagr": 0.07394921241577457,
+        "ann_vol": 0.01971349941534602,
+        "sharpe": 2.6148054559262737,
+        "max_drawdown": -0.020746905594220322,
+        "total_return": 0.6769078260005099,
+        "trading_costs_usd": 1319417.6239195783,
+        "borrow_usd": 91802.09537405257,
+        "capital_utilisation": 0.12451620574377523,
+        "avg_active_spreads": 2.707009857612267
+      },
+      "locked_holdout": {
+        "cagr": 0.08606355088990769,
+        "ann_vol": 0.020203575929273267,
+        "sharpe": 3.107213320407459,
+        "max_drawdown": -0.012751481383476815,
+        "total_return": 0.1865104453824049,
+        "trading_costs_usd": 567025.0236164245,
+        "borrow_usd": 24884.054114349587,
+        "capital_utilisation": 0.10418789159020934,
+        "avg_active_spreads": 2.2547892720306515
+      }
+    },
+    "rolling_ols_z": {
+      "full": {
+        "cagr": 0.06275976386751014,
+        "ann_vol": 0.01872432603502207,
+        "sharpe": 2.1924198156061303,
+        "max_drawdown": -0.009489527152670596,
+        "total_return": 0.7632261947449144,
+        "trading_costs_usd": 1673400.2399814727,
+        "borrow_usd": 91304.53857137026,
+        "capital_utilisation": 0.10629631585007064,
+        "avg_active_spreads": 2.3884156729131174,
+        "market_beta": 0.002695857471006733
+      },
+      "development": {
+        "cagr": 0.0613041925900466,
+        "ann_vol": 0.018615336956917083,
+        "sharpe": 2.1315037806434454,
+        "max_drawdown": -0.009253164868601504,
+        "total_return": 0.5389928065680754,
+        "trading_costs_usd": 1210695.7292806148,
+        "borrow_usd": 73006.43377441136,
+        "capital_utilisation": 0.11138996846363576,
+        "avg_active_spreads": 2.490142387732749
+      },
+      "locked_holdout": {
+        "cagr": 0.0678671984481729,
+        "ann_vol": 0.01911572062848309,
+        "sharpe": 2.398768132514453,
+        "max_drawdown": -0.009489527152670596,
+        "total_return": 0.14570138808957478,
+        "trading_costs_usd": 462704.51070085797,
+        "borrow_usd": 18298.10479695889,
+        "capital_utilisation": 0.08847828965779123,
+        "avg_active_spreads": 2.032567049808429
+      }
+    },
+    "kalman_z": {
+      "full": {
+        "cagr": 0.06014000526218655,
+        "ann_vol": 0.017102411934262183,
+        "sharpe": 2.2542953183320926,
+        "max_drawdown": -0.013771934882786385,
+        "total_return": 0.7231410412429071,
+        "trading_costs_usd": 1450427.0387180476,
+        "borrow_usd": 76764.26782265608,
+        "capital_utilisation": 0.08921423424076684,
+        "avg_active_spreads": 2.0008517887563886,
+        "market_beta": 0.0012982273305715223
+      },
+      "development": {
+        "cagr": 0.058026057162206435,
+        "ann_vol": 0.017140033136083043,
+        "sharpe": 2.132904059183534,
+        "max_drawdown": -0.013771934882786385,
+        "total_return": 0.5048784699220832,
+        "trading_costs_usd": 1053579.2551793824,
+        "borrow_usd": 59024.025290046986,
+        "capital_utilisation": 0.09279865734551025,
+        "avg_active_spreads": 2.0832420591456735
+      },
+      "locked_holdout": {
+        "cagr": 0.0675680584486511,
+        "ann_vol": 0.016979168050274062,
+        "sharpe": 2.6818455850495933,
+        "max_drawdown": -0.008977892173463231,
+        "total_return": 0.1450366761723454,
+        "trading_costs_usd": 396847.7835386649,
+        "borrow_usd": 17740.242532609103,
+        "capital_utilisation": 0.07667562008509356,
+        "avg_active_spreads": 1.7126436781609196
+      }
+    },
+    "kalman_ou": {
+      "full": {
+        "cagr": 0.07698852103662257,
+        "ann_vol": 0.02014186558288587,
+        "sharpe": 2.6999641873264433,
+        "max_drawdown": -0.01833607855173991,
+        "total_return": 0.9958385548368451,
+        "trading_costs_usd": 2406047.4898520657,
+        "borrow_usd": 132419.3362306637,
+        "capital_utilisation": 0.12136739244875969,
+        "avg_active_spreads": 2.6281942078364566,
+        "market_beta": -0.0007919781220710556
+      },
+      "development": {
+        "cagr": 0.07439313874286646,
+        "ann_vol": 0.01947917912138832,
+        "sharpe": 2.6672444130708777,
+        "max_drawdown": -0.013845051618704973,
+        "total_return": 0.6819370070123427,
+        "trading_costs_usd": 1592263.2727628464,
+        "borrow_usd": 95001.86172731337,
+        "capital_utilisation": 0.12184333508794355,
+        "avg_active_spreads": 2.6484118291347207
+      },
+      "locked_holdout": {
+        "cagr": 0.08611681140086658,
+        "ann_vol": 0.022317657036348405,
+        "sharpe": 2.817083854653481,
+        "max_drawdown": -0.01833607855173991,
+        "total_return": 0.1866309775668067,
+        "trading_costs_usd": 813784.217089219,
+        "borrow_usd": 37417.47450335035,
+        "capital_utilisation": 0.11970250497912413,
+        "avg_active_spreads": 2.557471264367816
+      }
+    }
+  },
+  "trade_stats": {
+    "static_ols_z": {
+      "n_round_trips": 533,
+      "convergence_rate": 0.5572232645403377,
+      "stop_loss_rate": 0.01876172607879925,
+      "time_stop_rate": 0.17448405253283303,
+      "deselected_rate": 0.24953095684803,
+      "avg_holding_days": 11.444652908067543,
+      "hedge_effectiveness": 0.4956089325721078
+    },
+    "rolling_ols_z": {
+      "n_round_trips": 520,
+      "convergence_rate": 0.6134615384615385,
+      "stop_loss_rate": 0.013461538461538462,
+      "time_stop_rate": 0.14615384615384616,
+      "deselected_rate": 0.22692307692307692,
+      "avg_holding_days": 10.74423076923077,
+      "hedge_effectiveness": 0.46885068484938863
+    },
+    "kalman_z": {
+      "n_round_trips": 480,
+      "convergence_rate": 0.6770833333333334,
+      "stop_loss_rate": 0.016666666666666666,
+      "time_stop_rate": 0.1,
+      "deselected_rate": 0.20625,
+      "avg_holding_days": 9.741666666666667,
+      "hedge_effectiveness": 0.5249109445563108
+    },
+    "kalman_ou": {
+      "n_round_trips": 656,
+      "convergence_rate": 0.7134146341463414,
+      "stop_loss_rate": 0.022865853658536585,
+      "time_stop_rate": 0.08384146341463415,
+      "deselected_rate": 0.1798780487804878,
+      "avg_holding_days": 9.40701219512195,
+      "hedge_effectiveness": 0.5204539343628642
+    }
+  },
+  "reconciliation": {
+    "static_ols_z": {
+      "max_nav_diff_usd": 3.725290298461914e-08,
+      "max_nav_diff_bps": 3.013985735073914e-11,
+      "n_fills": 2364,
+      "passed": true
+    },
+    "rolling_ols_z": {
+      "max_nav_diff_usd": 3.725290298461914e-08,
+      "max_nav_diff_bps": 2.6467333510975917e-11,
+      "n_fills": 2503,
+      "passed": true
+    },
+    "kalman_z": {
+      "max_nav_diff_usd": 3.725290298461914e-08,
+      "max_nav_diff_bps": 2.402683695920776e-11,
+      "n_fills": 2146,
+      "passed": true
+    },
+    "kalman_ou": {
+      "max_nav_diff_usd": 3.725290298461914e-08,
+      "max_nav_diff_bps": 3.222317867438287e-11,
+      "n_fills": 2863,
+      "passed": true
+    }
+  },
+  "selection": {
+    "mean_precision": 0.9746009446902305,
+    "mean_recall": 0.1937731121730204,
+    "avg_tested_per_review": 148.83035714285714,
+    "avg_selected_per_review": 7.142857142857143
+  },
+  "risk_engine_flags": {
+    "adf": 198
+  },
+  "share_of_spread_days_entry_blocked": 0.010631443298969034,
+  "n_reviews": 112
+}

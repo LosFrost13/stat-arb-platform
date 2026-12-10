@@ -23,11 +23,11 @@ def reconcile(res, prices: pd.DataFrame, meta: pd.DataFrame, cfg) -> dict:
     navs = []
     P = px.values
     for t in range(len(days)):
-        mv = pos * P[t]
+        mv = np.nan_to_num(pos * P[t])
         cash += cash * cfg.costs.cash_rate / 252 - (np.where(mv < 0, -mv, 0) * fee).sum() / 252
         cash += cash_flow[t]
         pos = pos + flows[t]
-        navs.append(cash + (pos * P[t]).sum())
+        navs.append(cash + np.nansum(pos * P[t]))
     diff = np.abs(np.array(navs) - res.daily["nav"].values)
     return {"max_nav_diff_usd": float(diff.max()),
             "max_nav_diff_bps": float((diff / res.daily["nav"].values).max() * 1e4),

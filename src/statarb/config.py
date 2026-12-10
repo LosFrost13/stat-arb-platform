@@ -30,7 +30,8 @@ class SelectionConfig:
     formation_days: int = 504          # 2y lookback: 378d discovery + 126d validation
     validation_days: int = 126
     min_return_corr: float = 0.60      # correlation pre-screen (daily log returns)
-    fdr_q: float = 0.10                # Benjamini-Hochberg false discovery rate
+    fdr_q: float | None = 0.10         # Benjamini-Hochberg FDR; None = plain p-value cut-off
+    pvalue_cutoff: float = 0.05        # used when fdr_q is None (practitioner mode)
     validation_adf_p: float = 0.25     # validation spread must still look stationary
     min_half_life: float = 2.0
     max_half_life: float = 40.0

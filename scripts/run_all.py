@@ -38,14 +38,23 @@ def log(msg, t0=[time.time()]):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", default="synthetic", choices=["synthetic", "yahoo"])
+    ap.add_argument("--source", default="real", choices=["real", "synthetic"])
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--selection", default="fdr", choices=["fdr", "pvalue"],
+                    help="fdr = Benjamini-Hochberg (strict); pvalue = p < 0.05 per pair (practitioner)")
     args = ap.parse_args()
-    cfg = Config(data=replace(DataConfig(), source=args.source))
-    REPORTS_DIR.mkdir(exist_ok=True)
-    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    if args.source == "real":
+        cfg = Config(data=replace(DataConfig(), source="yahoo", start="2012-01-01", end="2026-12-10"),
+                     backtest_start="2014-02-01", holdout_start="2025-01-01")
+    else:
+        cfg = Config(data=replace(DataConfig(), source="synthetic"))
+    if args.selection == "pvalue":
+        cfg = replace(cfg, selection=replace(cfg.selection, fdr_q=None))
+    REP = REPORTS_DIR / "synthetic" if args.source == "synthetic" else REPORTS_DIR
+    FIG = REP / "figures"
+    FIG.mkdir(parents=True, exist_ok=True)
     tag = ("Synthetic universe with known cointegrated pairs (see README)." if args.source == "synthetic"
-           else "Yahoo Finance prices; current constituents (survivorship bias).")
+           else "Real Yahoo Finance prices, 76 US stocks; today's constituents (survivorship bias).")
     data = load_data(cfg.data, refresh=args.refresh)
     desk = Desk(data, cfg)
     hold = pd.Timestamp(cfg.holdout_start)
@@ -76,14 +85,14 @@ def main():
     for v in VARIANTS:
         for per, p in perf[v].items():
             rows.append({"variant": v, "period": per, **p, **(tstats[v] if per == "full" else {})})
-    pd.DataFrame(rows).round(5).to_csv(REPORTS_DIR / "variant_comparison.csv", index=False)
-    pd.DataFrame({v: r.daily["nav"] for v, r in results.items()}).to_csv(REPORTS_DIR / "nav_daily.csv")
-    main_res.trades.to_csv(REPORTS_DIR / "trade_ledger_primary.csv.gz", index=False)
-    main_res.round_trips.to_csv(REPORTS_DIR / "round_trips_primary.csv", index=False)
-    main_res.reviews.to_csv(REPORTS_DIR / "reviews_primary.csv", index=False)
+    pd.DataFrame(rows).round(5).to_csv(REP / "variant_comparison.csv", index=False)
+    pd.DataFrame({v: r.daily["nav"] for v, r in results.items()}).to_csv(REP / "nav_daily.csv")
+    main_res.trades.to_csv(REP / "trade_ledger_primary.csv.gz", index=False)
+    main_res.round_trips.to_csv(REP / "round_trips_primary.csv", index=False)
+    main_res.reviews.to_csv(REP / "reviews_primary.csv", index=False)
     att = spread_attribution(main_res)
-    att.round(2).to_csv(REPORTS_DIR / "spread_attribution_primary.csv", index=False)
-    main_res.meta["z"].to_csv(REPORTS_DIR / "signals_primary.csv.gz", index=False)
+    att.round(2).to_csv(REP / "spread_attribution_primary.csv", index=False)
+    main_res.meta["z"].to_csv(REP / "signals_primary.csv.gz", index=False)
     risk_log = pd.DataFrame(main_res.meta["risk_log"], columns=["spread_id", "k", "reason"])
     risk_counts = risk_log["reason"].value_counts().to_dict()
     z = main_res.meta["z"]
@@ -106,21 +115,21 @@ def main():
                          "recall": len(sel & live) / len(live) if live else np.nan,
                          "baskets_selected": sum(s.kind == "basket" for s in spreads)})
         selq = pd.DataFrame(rows)
-        selq.to_csv(REPORTS_DIR / "selection_quality.csv", index=False)
+        selq.to_csv(REP / "selection_quality.csv", index=False)
         sel_summary = {"mean_precision": float(selq["precision"].mean()),
                        "mean_recall": float(selq["recall"].mean()),
                        "avg_tested_per_review": float(selq["n_tested"].mean()),
                        "avg_selected_per_review": float(selq["n_selected"].mean())}
-        R.fig_selection_quality(selq, FIG_DIR / "selection_quality.png",
+        R.fig_selection_quality(selq, FIG / "selection_quality.png",
                                 tag + " Broken pairs count as false after their break date.")
 
     # ------------------------------------------------------------ figures
-    R.fig_nav({LABEL[v]: r.daily["nav"] for v, r in results.items()}, FIG_DIR / "nav.png", tag, cfg.holdout_start)
+    R.fig_nav({LABEL[v]: r.daily["nav"] for v, r in results.items()}, FIG / "nav.png", tag, cfg.holdout_start)
     ex = pd.DataFrame({LABEL[v]: pd.Series({k: tstats[v].get(f"{k}_rate", 0) for k in
                                             ["convergence", "time_stop", "stop_loss", "deselected"]})
                        for v in VARIANTS}).T
     ex.columns = ["converged", "time stop", "stop-loss", "pair dropped at review"]
-    R.fig_exit_reasons(ex, FIG_DIR / "exit_reasons.png", tag)
+    R.fig_exit_reasons(ex, FIG / "exit_reasons.png", tag)
 
     zres = results["static_ols_z"]          # fixed-threshold variant illustrates the z rule
     rt = zres.round_trips
@@ -133,7 +142,7 @@ def main():
     first_entry = rt[rt.spread_id == top]["entry_date"].min()
     win = zz.loc[first_entry - pd.Timedelta(days=20):].iloc[:130]
     thr = zres.reviews.loc[zres.reviews["date"] <= win.index[-1], "threshold"].iloc[-1]
-    R.fig_signal_example(list(win.index), win.values, ev, float(thr), top, FIG_DIR / "signal_example.png",
+    R.fig_signal_example(list(win.index), win.values, ev, float(thr), top, FIG / "signal_example.png",
                          tag + " Static OLS variant. Gaps: spread not allocated. Orders execute at the next close.")
 
     # two-leg economics of the most profitable completed pair trade
@@ -159,7 +168,7 @@ def main():
                              "Costs": -costs, "Net P&L": net})
     if best:
         R.fig_trade_economics(best[2], f"Two-leg trade economics: {best[1].spread_id}, "
-                                       f"{best[1].entry_date:%b %Y}", FIG_DIR / "trade_economics.png",
+                                       f"{best[1].entry_date:%b %Y}", FIG / "trade_economics.png",
                               tag + " Both legs contribute; costs = commission + half-spread + impact.")
 
     if data.get("true_beta") is not None:
@@ -183,14 +192,14 @@ def main():
         s = slice(F, None)
         R.fig_hedge_ratio(dts[s], {"Static OLS (refit monthly)": static[s], "Rolling OLS 120d": rb[s],
                                    "Kalman filter": kb[s], "true": tb[pick].values[s]},
-                          FIG_DIR / "hedge_ratio.png", f"Hedge-ratio estimates on {pick} (drifting true beta)",
+                          FIG / "hedge_ratio.png", f"Hedge-ratio estimates on {pick} (drifting true beta)",
                           tag + " All estimates use data up to t-1 only.")
 
     summary = {"source": args.source, "primary_variant": primary, "performance": perf,
                "trade_stats": tstats, "reconciliation": recon, "selection": sel_summary,
                "risk_engine_flags": risk_counts, "share_of_spread_days_entry_blocked": blocked_share,
                "n_reviews": int(len(main_res.reviews))}
-    with open(REPORTS_DIR / "results.json", "w") as fh:
+    with open(REP / "results.json", "w") as fh:
         json.dump(summary, fh, indent=2, default=lambda o: float(o) if isinstance(o, (np.floating, np.integer)) else str(o))
     log("done -> reports/")
     for v in VARIANTS:

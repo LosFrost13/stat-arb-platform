@@ -134,7 +134,10 @@ def select_spreads(logp: pd.DataFrame, industry: pd.Series, cfg: SelectionConfig
     diag = pd.DataFrame(rows)
     spreads = []
     if len(diag):
-        diag["fdr_pass"] = benjamini_hochberg(diag["pvalue"].values, cfg.fdr_q)
+        if cfg.fdr_q is None:                         # practitioner mode: plain p-value cut-off
+            diag["fdr_pass"] = diag["pvalue"].values < cfg.pvalue_cutoff
+        else:                                         # strict mode: Benjamini-Hochberg FDR
+            diag["fdr_pass"] = benjamini_hochberg(diag["pvalue"].values, cfg.fdr_q)
         diag["hl_pass"] = diag["half_life"].between(cfg.min_half_life, cfg.max_half_life)
         diag["beta_pass"] = diag["beta"] > 0.2
         val_p = []

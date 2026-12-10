@@ -23,13 +23,25 @@ UNIVERSE = {
 
 
 def load_yahoo(cfg: DataConfig = DataConfig()) -> dict:
-    import yfinance as yf
-
+    """Dividend-adjusted daily closes and volume. Uses data/real/prices.pkl when present
+    (written by scripts/fetch_real_data.py), otherwise downloads with yfinance."""
+    from ..config import DATA_DIR
+    cache = DATA_DIR / "real" / "prices.pkl"
     tickers = [t for v in UNIVERSE.values() for t in v]
-    raw = yf.download(tickers, start=cfg.start, end=cfg.end, auto_adjust=True,
-                      progress=False, group_by="column")
-    prices = raw["Close"].dropna(how="all", axis=1)
-    volume = raw["Volume"].reindex(columns=prices.columns)
+    if cache.exists():
+        import pickle
+        with open(cache, "rb") as fh:
+            raw = pickle.load(fh)
+        close, vol = raw["Adj Close"], raw["Volume"]
+    else:
+        import yfinance as yf
+        raw = yf.download(tickers, start=cfg.start, end=cfg.end, auto_adjust=True,
+                          progress=False, group_by="column")
+        close, vol = raw["Close"], raw["Volume"]
+    close = close.loc[cfg.start:cfg.end]
+    prices = close.reindex(columns=[t for t in tickers if t in close.columns]).dropna(how="all", axis=1)
+    prices = prices.loc[:, prices.notna().sum() > 750].ffill()
+    volume = vol.reindex(index=prices.index, columns=prices.columns).fillna(0)
     ind = {t: k for k, v in UNIVERSE.items() for t in v}
     meta = pd.DataFrame({"ticker": prices.columns, "industry": [ind[t] for t in prices.columns]})
     meta["mcap"] = (prices * volume).mean().values * 150     # dollar-volume size proxy

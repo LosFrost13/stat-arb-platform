@@ -23,6 +23,7 @@ class DataConfig:
     seed: int = 42
     min_price: float = 5.0
     min_adv_usd: float = 10e6
+    min_mcap_usd: float = 5e9          # applied when point-in-time market caps are available
 
 
 @dataclass(frozen=True)

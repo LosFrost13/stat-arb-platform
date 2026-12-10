@@ -44,8 +44,8 @@ def main():
                     help="fdr = Benjamini-Hochberg (strict); pvalue = p < 0.05 per pair (practitioner)")
     args = ap.parse_args()
     if args.source == "real":
-        cfg = Config(data=replace(DataConfig(), source="yahoo", start="2012-01-01", end="2026-12-10"),
-                     backtest_start="2014-02-01", holdout_start="2025-01-01")
+        cfg = Config(data=replace(DataConfig(), source="yahoo", start="2016-12-01", end="2026-12-10"),
+                     backtest_start="2019-01-02", holdout_start="2025-01-01")
     else:
         cfg = Config(data=replace(DataConfig(), source="synthetic"))
     if args.selection == "pvalue":
@@ -53,9 +53,11 @@ def main():
     REP = REPORTS_DIR / "synthetic" if args.source == "synthetic" else REPORTS_DIR
     FIG = REP / "figures"
     FIG.mkdir(parents=True, exist_ok=True)
-    tag = ("Synthetic universe with known cointegrated pairs (see README)." if args.source == "synthetic"
-           else "Real Yahoo Finance prices, 76 US stocks; today's constituents (survivorship bias).")
     data = load_data(cfg.data, refresh=args.refresh)
+    sel = "BH-FDR selection" if cfg.selection.fdr_q is not None else "p < 0.05 + validation selection"
+    tag = ("Synthetic universe with known cointegrated pairs (see README)." if args.source == "synthetic"
+           else f"Real Yahoo Finance prices, {data['prices'].shape[1]} US stocks; {sel}; "
+                "today's constituents (survivorship bias).")
     desk = Desk(data, cfg)
     hold = pd.Timestamp(cfg.holdout_start)
 

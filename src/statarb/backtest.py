@@ -70,13 +70,14 @@ class Desk:
         self.seed = seed
         self.col = {t: i for i, t in enumerate(self.prices.columns)}
         self._selection_cache = {}
+        self.mcap = data.get("mcap")                # point-in-time market caps (real data)
 
     # ------------------------------------------------------------------ review
     def review(self, r: int, variant: str):
         cfg = self.cfg
         F = cfg.selection.formation_days
         if r not in self._selection_cache:
-            elig = eligible(self.prices, self.adv_usd, self.meta, r - 1, cfg)
+            elig = eligible(self.prices, self.adv_usd, self.meta, r - 1, cfg, self.mcap)
             lp = self.logp.iloc[r - F:r][elig]
             spreads, diag = select_spreads(lp, self.industry[elig], cfg.selection)
             self._selection_cache[r] = (spreads, diag)

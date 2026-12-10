@@ -13,51 +13,57 @@ A complete relative-value trading desk, simulated end to end. The platform:
 
 Institutional references (Magnetar, the A&Q Multi-Strategy Fund) motivate the workflow only. Every model and parameter here is an educational implementation.
 
-It runs on **real daily prices** (Yahoo Finance) for 76 US stocks in matched industry groups, 2012 – Dec 2026. That includes every pair named in the brief.
+It runs on **real daily prices** (Yahoo Finance) for **193 liquid US stocks in 17 industry groups**, Dec 2016 – Dec 2026 (10 years). The universe includes every pair named in the brief. Each month a stock must pass these filters, using data known at the time:
+* price ≥ $5;
+* average daily value traded ≥ $10m;
+* market cap ≥ $5bn, from SEC-reported share counts;
+* shortable.
 
-## Results on real data: four hedge/signal variants, walk-forward 2014–2026, net of all costs
+## Results on real data: four hedge/signal variants, walk-forward 2019–2026, net of all costs
 
-$10m NAV. Pair selection, thresholds and allocation are refit monthly on trailing data only. **2025–2026 is a locked holdout.** The primary variant was chosen on its 2014–2024 Sharpe.
+$10m NAV. Pair selection, thresholds and allocation are refit monthly on the trailing two years only. Selection controls the false-discovery rate (Benjamini-Hochberg, q = 10%) and re-checks every pair on a validation window. **2025–2026 is a locked holdout.** The primary variant was chosen on its 2019–2024 Sharpe.
 
-| Variant | Net Sharpe (full) | Dev 2014–24 | Holdout 2025–26 | Max DD | Round trips | Convergence rate | Avg hold (days) | Hedge effectiveness |
+| Variant | Net Sharpe (full) | Dev 2019–24 | Holdout 2025–26 | Max DD | Round trips | Convergence rate | Avg hold (days) | Hedge effectiveness |
 |---|---|---|---|---|---|---|---|---|
-| **Static OLS + z-score (primary)** | **0.19** | **0.27** | **−0.40** | −1.8% | 276 | 30% | 11.4 | 0.43 |
-| Rolling OLS + z-score | 0.25 | 0.26 | 0.17 | −1.0% | 224 | 37% | 10.7 | 0.42 |
-| Kalman + z-score | 0.02 | 0.06 | −0.39 | −1.4% | 231 | 39% | 10.2 | 0.33 |
-| Kalman + OU thresholds | 0.02 | 0.11 | −0.55 | −2.2% | 333 | 43% | 9.4 | 0.50 |
+| Static OLS + z-score | −0.39 | −0.30 | −1.19 | −2.5% | 237 | 24% | 11.4 | 0.34 |
+| **Rolling OLS + z-score (primary)** | **−0.12** | **0.06** | **−1.21** | −1.4% | 221 | 27% | 11.4 | 0.38 |
+| Kalman + z-score | −0.02 | 0.02 | −0.28 | −1.3% | 227 | 30% | 10.9 | 0.37 |
+| Kalman + OU thresholds | −0.55 | −0.48 | −1.05 | −3.4% | 220 | 22% | 12.1 | 0.37 |
 
-Sharpe is measured in excess of the ~2% cash rate. Every variant's NAV reconciles to the ledger (max difference 3×10⁻⁸ USD). Market beta is 0.00.
+Sharpe is measured in excess of the ~2% cash rate. Every variant's NAV reconciles to the fill ledger (max difference 8×10⁻⁸ USD). Market beta is 0.00.
 
 ![NAV](reports/figures/nav.png)
 
 ### What the real data says
-* **Classic pairs are correlated, not cointegrated.** The brief's eight pairs all move together (return correlation 0.59–0.89). Over 2014–2024 only two pass an Engle-Granger test at 5%, and even they mean-revert slowly (half-lives of 50–65 trading days, against the 5–20 days a pairs desk wants). Rolling 2-year tests show cointegration comes and goes:
+This is a negative result, and the platform shows why.
 
-| Pair | Return corr. | EG p-value 2014–24 | Half-life (days) | Share of 2-year windows cointegrated |
+* **Real cointegration is rare and unstable.** About 1,140 candidate pairs are tested each month. After FDR control and the validation check, about 7 survive, and on average only 1.3 spreads are open. The risk engine blocked new entries on 12% of spread-days, mostly because a rolling ADF test showed the spread was no longer stationary. Only 22–30% of trades close because the spread converged. The rest hit stops or time limits, or are dropped at the monthly review.
+* **Most of the brief's pairs are correlated, not cointegrated.** All eight move together (return correlation 0.61–0.90). Over 2017–2024 only V/MA is clearly cointegrated, with a 21-day half-life and cointegration in about half of rolling 2-year windows. HD/LOW passes at 5% but reverts slowly. KO/PEP, GS/MS, XOM/CVX, AMD/NVDA, T/VZ and FDX/UPS do not pass:
+
+| Pair | Return corr. | EG p-value 2017–24 | Half-life (days) | Share of 2-year windows cointegrated |
 |---|---|---|---|---|
-| V/MA | 0.89 | **0.003** | 53 | 35% |
-| KO/PEP | 0.73 | **0.021** | 66 | 15% |
-| HD/LOW | 0.81 | 0.24 | 136 | 2% |
-| GS/MS | 0.86 | 0.30 | 140 | 2% |
-| FDX/UPS | 0.62 | 0.52 | 209 | 6% |
-| T/VZ | 0.67 | 0.60 | 190 | 14% |
-| XOM/CVX | 0.83 | 0.68 | 332 | 16% |
-| AMD/NVDA | 0.59 | 0.90 | 507 | 2% |
+| V/MA | 0.90 | **<0.001** | 21 | 49% |
+| HD/LOW | 0.82 | **0.023** | 55 | 1% |
+| KO/PEP | 0.74 | 0.18 | 73 | 0% |
+| XOM/CVX | 0.84 | 0.18 | 94 | 22% |
+| GS/MS | 0.86 | 0.27 | 115 | 3% |
+| T/VZ | 0.66 | 0.54 | 114 | 16% |
+| FDX/UPS | 0.61 | 0.68 | 202 | 8% |
+| AMD/NVDA | 0.67 | 0.92 | 583 | 2% |
 
-* **Strict multiple-testing control leaves almost nothing to trade.** With Benjamini-Hochberg FDR at 10%, fewer than one pair a month survives and there are only 64–84 trades in 13 years. The headline run therefore uses the common practitioner screen (p < 0.05 plus the out-of-sample stability check), which trades 3–4 times as often. Both are reported:
+* **Loosening the multiple-testing control makes it worse.** With an uncorrected screen (p < 0.05 plus the same validation check), about 24 pairs pass each month and the desk trades three times as often. Most of the extra pairs are false discoveries, though, and every variant does worse:
 
-| Variant | Strict FDR: Sharpe (dev / holdout) | p < 0.05: Sharpe (dev / holdout) |
+| Variant | BH-FDR (headline): Sharpe, dev / holdout | Uncorrected p < 0.05: Sharpe, dev / holdout |
 |---|---|---|
-| Static OLS + z | 0.14 (0.27 / −0.81) | 0.19 (0.27 / −0.40) |
-| Rolling OLS + z | 0.12 (0.21 / −0.48) | 0.25 (0.26 / 0.17) |
-| Kalman + z | −0.06 (−0.10 / 0.28) | 0.02 (0.06 / −0.39) |
-| Kalman + OU | −0.44 (−0.42 / −0.71) | 0.02 (0.11 / −0.55) |
+| Static OLS + z | −0.39 (−0.30 / −1.19) | −0.66 (−0.72 / −0.44) |
+| Rolling OLS + z | −0.12 (0.06 / −1.21) | −0.41 (−0.56 / 0.46) |
+| Kalman + z | −0.02 (0.02 / −0.28) | 0.02 (0.03 / 0.02) |
+| Kalman + OU | −0.55 (−0.48 / −1.05) | −0.43 (−0.59 / 0.39) |
 
-* **The edge is small and the risk engine is busy.** Only 30–43% of trades exit because the spread converged. The rest hit stops, time limits or lose their cointegration at the monthly review. The risk engine blocked new entries on 12% of spread-days, mostly from failed rolling ADF tests. Real relationships break far more often than in textbooks.
-* **Capital is barely used.** Average gross exposure is only 3–4% of NAV, so most of the NAV growth in the chart is cash interest. Volatility is about 1% a year. Scaling up would need a much larger universe (hundreds of names, ETFs, futures) to find enough valid spreads.
-* **Honest bottom line:** large-cap US pairs trading on daily data is a crowded, weak strategy, and this desk shows it. The value of the project is the machinery: selection with error control, three hedge estimators, OU-based signals, two-leg execution, a model-validity risk engine and exact P&L reconciliation.
+* **Capital is barely used.** Average gross exposure is about 5% of NAV, so most of the NAV growth in the chart is interest on cash. With so few valid spreads, the 20–30-pair book in the brief never fills.
+* **Honest bottom line:** daily-bar pairs trading in US large caps does not survive costs in this period. The platform's value is in showing *why*: careful selection, three hedge estimators, OU-based signals, two-leg execution, a model-validity risk engine and exact P&L reconciliation.
 
-The same code on a **simulated universe with known true pairs** earns a Sharpe of about 2.7 and grades the selection stage (97% precision). That shows the pipeline works, and that the weak real results reflect the market ([pipeline validation](#pipeline-validation-on-a-simulated-universe)).
+The same code on a **simulated universe with known true pairs** earns a Sharpe of about 2.7 and finds pairs with 97% precision. That shows the machinery works, and that the weak real result reflects the market ([pipeline validation](#pipeline-validation-on-a-simulated-universe)).
 
 | | |
 |---|---|
@@ -96,9 +102,9 @@ flowchart LR
 
 | Check | Result |
 |---|---|
-| Reconciled P&L | `reconcile.py` rebuilds NAV from the fill ledger alone. Max difference 3×10⁻⁸ USD across all four real-data variants |
+| Reconciled P&L | `reconcile.py` rebuilds NAV from the fill ledger alone. Max difference 8×10⁻⁸ USD across all four real-data variants |
 | No look-ahead | Hedge estimates at *t* use data ≤ *t−1* (unit-tested by shocking future prices). Thresholds and allocations are fit on the formation window. Next-close execution. Locked holdout |
-| Multiple testing | BH-FDR at q = 10% (`--selection fdr`) or p < 0.05 plus out-of-sample stability (`--selection pvalue`, real-data default). Johansen at the 99% level |
+| Multiple testing | BH-FDR at q = 10% across about 1,140 tests a month (`--selection fdr`, the default), compared with an uncorrected p < 0.05 screen (`--selection pvalue`, results in `reports/variant_comparison_pvalue_screen.csv`). Johansen at the 99% level |
 | Deterministic | Same seed gives an identical NAV path (tested) |
 
 ## Pipeline validation on a simulated universe
@@ -129,9 +135,9 @@ Spreads, ADV and borrow fees scale with size. 2% of names cannot be shorted.
 
 ```bash
 pip install -r requirements.txt
-python scripts/fetch_real_data.py                      # daily prices -> data/real/
-python scripts/run_all.py --selection pvalue           # real data, ~2 min; writes reports/
-python scripts/run_all.py --selection fdr              # strict FDR variant
+SEC_USER_AGENT="Your Name you@email.com" python scripts/fetch_real_data.py   # prices + SEC share counts -> data/real/
+python scripts/run_all.py                              # real data, BH-FDR selection, ~6 min; writes reports/
+python scripts/run_all.py --selection pvalue           # uncorrected p < 0.05 comparison
 python scripts/run_all.py --source synthetic           # simulated validation -> reports/synthetic/
 python scripts/named_pairs.py                          # the brief's eight pairs -> reports/named_pairs.csv
 pytest -q
@@ -142,9 +148,9 @@ All parameters live in `src/statarb/config.py`.
 
 ## Limitations
 * Daily bars only. Intraday fills, queue position and borrow recalls are not modelled. Legging risk is represented by random partial fills.
-* **Survivorship bias.** The universe is today's listed stocks. Pairs broken by a merger or delisting (and two tickers Yahoo no longer serves) are missing.
+* **Survivorship bias.** The universe is today's listed stocks. Pairs broken by a merger or delisting are missing (for example, Hess and Discover were acquired in 2025, and Coterra has no Yahoo history).
 * Borrow uses a flat general-collateral fee, since stock-loan data is not public.
-* A 76-stock universe is small. Real desks screen thousands of instruments, which is the main fix for low capital use.
+* Daily closes only. Intraday data would allow faster-reverting spreads and better fills.
 * The basket path is implemented, but at the strict 99% Johansen level baskets are rarely selected.
 
 ## Tech stack

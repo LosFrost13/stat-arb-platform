@@ -1,6 +1,6 @@
 """How cointegrated are the classic pairs named in the brief, on real prices?
 
-For each pair: Engle-Granger p-value and half-life over 2014-2024, and the share of rolling
+For each pair: Engle-Granger p-value and half-life over Dec 2016-2024, and the share of rolling
 2-year windows (stepped monthly) in which the pair passes p < 0.05.
 """
 import sys
@@ -33,18 +33,18 @@ def test(y, x):
 
 
 def main():
-    d = load_yahoo(replace(DataConfig(), start="2012-01-01", end="2026-12-10"))
+    d = load_yahoo(replace(DataConfig(), start="2016-12-01", end="2026-12-10"))
     lp = np.log(d["prices"])
     rows = []
     for a, b in PAIRS:
         s = lp[[a, b]].dropna()
-        dev = s.loc["2014":"2024"]
+        dev = s.loc[:"2024"]
         p, beta, hl, corr = test(dev[a].values, dev[b].values)
         passes = []
         for end in range(504, len(s), 21):
             w = s.iloc[end - 504:end]
             passes.append(test(w[a].values, w[b].values)[0] < 0.05)
-        rows.append({"pair": f"{a}/{b}", "return_corr": round(corr, 2), "eg_pvalue_2014_24": round(p, 3),
+        rows.append({"pair": f"{a}/{b}", "return_corr": round(corr, 2), "eg_pvalue_2017_24": round(p, 3),
                      "hedge_beta": round(beta, 2), "half_life_days": round(hl, 1),
                      "share_of_2y_windows_cointegrated": round(float(np.mean(passes)), 2)})
     out = pd.DataFrame(rows)
